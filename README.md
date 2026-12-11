@@ -43,7 +43,12 @@ default:
   projectId: 00000000-0000-0000-0000-000000000000
   keyId: ...
   keySecret: ...
+  registry: registry.cr.cloud.ru
+  repository: my-app
 ```
+
+`registry` and `repository` are optional for app commands and required for
+`cloud-ca registry login` / `cloud-ca registry image`.
 
 Use `--profile` or `CLOUDRU_PROFILE` to select another profile. Flags override the environment, which overrides the config file.
 
@@ -139,7 +144,15 @@ cloud-ca app delete -f cloud-ca.yaml --yes
 cloud-ca cert list
 cloud-ca cert list --domain app.example.com
 cloud-ca cert get --name app-example-com
+
+cloud-ca registry image --tag 20261211-1331-c83b037
+cloud-ca registry login
 ```
+
+`registry image` prints `registry/repository:tag` and is meant for build/push
+scripts. `registry login` reads the profile and runs `podman login` (or
+`docker login` with `--engine docker`) using `--password-stdin`; it never prints
+the key secret.
 
 `apply` waits until the container is running by default. Use `--wait=false` for fire-and-forget CI steps or `--timeout` to change the wait limit.
 

@@ -53,6 +53,8 @@ func NewRootCmd() *cobra.Command {
 	root.PersistentFlags().StringVar(&app.flags.ProjectID, "project-id", "", "Cloud.ru project UUID (default $CLOUDRU_PROJECT_ID)")
 	root.PersistentFlags().StringVar(&app.flags.KeyID, "key-id", "", "IAM key ID (default $CLOUDRU_KEY_ID)")
 	root.PersistentFlags().StringVar(&app.flags.KeySecret, "key-secret", "", "IAM key secret (default $CLOUDRU_KEY_SECRET)")
+	root.PersistentFlags().StringVar(&app.flags.Registry, "registry", "", "Artifact Registry host (default $CLOUDRU_REGISTRY or profile)")
+	root.PersistentFlags().StringVar(&app.flags.Repository, "repository", "", "Artifact Registry repository (default $CLOUDRU_REPOSITORY or profile)")
 	root.PersistentFlags().BoolVar(&app.json, "json", false, "Print JSON")
 	root.PersistentFlags().BoolVar(&app.verbose, "verbose", false, "Print extra details")
 	root.PersistentFlags().BoolVar(&app.noColor, "no-color", false, "Disable color")
@@ -61,6 +63,7 @@ func NewRootCmd() *cobra.Command {
 		app.newAuthCmd(),
 		app.newAppCmd(),
 		app.newCertCmd(),
+		app.newRegistryCmd(),
 		newVersionCmd(),
 	)
 	return root

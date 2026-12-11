@@ -57,10 +57,13 @@ func TestLoadPrecedence(t *testing.T) {
 	t.Setenv("CLOUDRU_KEY_ID", "env-key")
 	t.Setenv("CLOUDRU_KEY_SECRET", "env-secret")
 	t.Setenv("CLOUDRU_PROJECT_ID", "11111111-1111-1111-1111-111111111111")
+	t.Setenv("CLOUDRU_REGISTRY", "env.registry")
+	t.Setenv("CLOUDRU_REPOSITORY", "env-repository")
 
 	settings, err := Load("default", Flags{
 		KeyID:     "flag-key",
 		ProjectID: "22222222-2222-2222-2222-222222222222",
+		Registry:  "flag.registry",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -73,6 +76,12 @@ func TestLoadPrecedence(t *testing.T) {
 	}
 	if settings.ProjectID != "22222222-2222-2222-2222-222222222222" {
 		t.Fatalf("project = %q", settings.ProjectID)
+	}
+	if settings.Registry != "flag.registry" {
+		t.Fatalf("registry = %q", settings.Registry)
+	}
+	if settings.Repository != "env-repository" {
+		t.Fatalf("repository = %q", settings.Repository)
 	}
 }
 

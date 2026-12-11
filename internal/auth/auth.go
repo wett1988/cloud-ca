@@ -26,24 +26,30 @@ var projectIDPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-
 
 // Settings is the resolved authentication configuration.
 type Settings struct {
-	Profile   string
-	ProjectID string
-	KeyID     string
-	KeySecret string
+	Profile    string
+	ProjectID  string
+	KeyID      string
+	KeySecret  string
+	Registry   string
+	Repository string
 }
 
 // Flags are command-line overrides.
 type Flags struct {
-	Profile   string
-	ProjectID string
-	KeyID     string
-	KeySecret string
+	Profile    string
+	ProjectID  string
+	KeyID      string
+	KeySecret  string
+	Registry   string
+	Repository string
 }
 
 type profile struct {
-	ProjectID string `yaml:"projectId"`
-	KeyID     string `yaml:"keyId"`
-	KeySecret string `yaml:"keySecret"`
+	ProjectID  string `yaml:"projectId"`
+	KeyID      string `yaml:"keyId"`
+	KeySecret  string `yaml:"keySecret"`
+	Registry   string `yaml:"registry,omitempty"`
+	Repository string `yaml:"repository,omitempty"`
 }
 
 // ConfigPath returns the default configuration file path.
@@ -88,6 +94,8 @@ func Load(profileName string, flags Flags) (Settings, error) {
 				settings.ProjectID = p.ProjectID
 				settings.KeyID = p.KeyID
 				settings.KeySecret = p.KeySecret
+				settings.Registry = p.Registry
+				settings.Repository = p.Repository
 			}
 		}
 	}
@@ -101,6 +109,12 @@ func Load(profileName string, flags Flags) (Settings, error) {
 	if v := os.Getenv("CLOUDRU_KEY_SECRET"); v != "" {
 		settings.KeySecret = v
 	}
+	if v := os.Getenv("CLOUDRU_REGISTRY"); v != "" {
+		settings.Registry = v
+	}
+	if v := os.Getenv("CLOUDRU_REPOSITORY"); v != "" {
+		settings.Repository = v
+	}
 
 	if flags.ProjectID != "" {
 		settings.ProjectID = flags.ProjectID
@@ -110,6 +124,12 @@ func Load(profileName string, flags Flags) (Settings, error) {
 	}
 	if flags.KeySecret != "" {
 		settings.KeySecret = flags.KeySecret
+	}
+	if flags.Registry != "" {
+		settings.Registry = flags.Registry
+	}
+	if flags.Repository != "" {
+		settings.Repository = flags.Repository
 	}
 
 	if settings.KeyID == "" || settings.KeySecret == "" {
