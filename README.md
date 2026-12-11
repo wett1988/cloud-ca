@@ -2,6 +2,8 @@
 
 A small CLI for deploying and managing [Cloud.ru Container Apps](https://cloud.ru/docs/container-apps-evolution/ug/index.html) from a YAML manifest.
 
+> New here? Start with [docs/getting-started.md](docs/getting-started.md): Cloud.ru setup, profile, secrets, certificates, the manifest, first deploy and CI.
+
 `cloud-ca` is deliberately narrow:
 
 - create a Container App;
