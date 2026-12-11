@@ -213,10 +213,12 @@ func BuildPatchBody(m *manifest.Manifest, current map[string]any, projectID, ima
 	if env, managed := buildEnv(m); managed {
 		oldEnv := sortEnv(sliceValue(container["env"]))
 		if !equalJSON(oldEnv, env) {
+			// Never put env values in a change: the current values may be
+			// plain-text secrets that have not been moved to Secret Management yet.
 			changes = append(changes, Change{
 				Path: "template.containers[0].env",
-				Old:  oldEnv,
-				New:  env,
+				Old:  envSummary(oldEnv),
+				New:  envSummary(env),
 			})
 		}
 		container["env"] = env
@@ -427,5 +429,22 @@ func sortEnv(env []any) []any {
 	sort.Slice(out, func(i, j int) bool {
 		return stringValue(mapValue(out[i])["name"]) < stringValue(mapValue(out[j])["name"])
 	})
+	return out
+}
+
+func envSummary(env []any) []string {
+	out := make([]string, 0, len(env))
+	for _, item := range env {
+		m := mapValue(item)
+		name := stringValue(m["name"])
+		if name == "" {
+			continue
+		}
+		if stringValue(m["type"]) == "secret" {
+			name += " (secret)"
+		}
+		out = append(out, name)
+	}
+	sort.Strings(out)
 	return out
 }

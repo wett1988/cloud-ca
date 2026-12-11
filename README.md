@@ -108,9 +108,11 @@ spec:
       certificateName: zpstat-example-com
 ```
 
-`secrets` maps an environment variable name to a Secret Management secret name. Values are never stored in the manifest.
+`secrets` maps an environment variable name to a Secret Management secret name. Values are never stored in the manifest. If the secret is stored in a folder, use the full path, for example `zpstat/zpstat-database-url`.
 
 `domains[].certificateName` is resolved through Certificate Manager. You can use `certificateId` instead.
+
+When the diff touches `env`, `cloud-ca` prints only variable names and marks references with `(secret)`. It never prints env values, because the current revision may still contain plain-text secrets.
 
 ## Commands
 
