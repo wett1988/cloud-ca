@@ -1,0 +1,63 @@
+apiVersion: cloud-ca/v1
+kind: ContainerApp
+
+metadata:
+  name: zpstat
+  description: ZpStat
+
+spec:
+  # Optional: the project is normally taken from CLOUDRU_PROJECT_ID.
+  # projectId: a7c46d90-3267-4bba-aab9-8eef385b753c
+
+  image: test-wett1988.cr.cloud.ru/zpstat-rust:latest
+  containerName: zpstat-app
+  port: 8000
+  public: true
+  privileged: false
+
+  resources:
+    cpu: "0.1"
+    memory: 256Mi
+
+  scaling:
+    min: 0
+    max: 1
+    idleTimeout: 120s
+    requestTimeout: 60s
+    rule:
+      type: concurrency
+      soft: 8
+      hard: 0
+
+  probe:
+    liveness:
+      http:
+        path: /up
+        port: 8000
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      timeoutSeconds: 3
+      failureThreshold: 3
+
+  env:
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_URL: https://zpstat.wett.pw
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: info
+    DB_CONNECTION: mariadb
+    SESSION_DRIVER: database
+    CACHE_STORE: database
+    QUEUE_CONNECTION: sync
+    INERTIA_SSR: "false"
+    MAIL_MAILER: log
+    SERVER_HOST: 0.0.0.0
+    DB_MAX_CONNECTIONS: "3"
+
+  secrets:
+    DATABASE_URL: zpstat-database-url
+    APP_KEY: zpstat-app-key
+
+  domains:
+    - domain: zpstat.wett.pw
+      certificateName: zpstat-wett-pw
